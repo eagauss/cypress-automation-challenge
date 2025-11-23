@@ -1,0 +1,32 @@
+{
+  "name": "cypress-automation-challenge",
+  "version": "1.0.0",
+  "description": "Cypress project to be used for the automation QA technical challenge",
+  "main": "index.js",
+  "scripts": {
+    "cy:run": "cypress run --browser chrome",
+    "cy:open": "cypress open"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eagauss/cypress-automation-challenge.git"
+  },
+  "author": "Emil Akhadov",
+  "license": "ISC",
+  "homepage": "https://github.com/eagauss/cypress-automation-challenge#readme",
+  "devDependencies": {
+    "cypress": "^15.7.0",
+    "cypress-ctrf-json-reporter": "^0.0.13",
+    "dotenv": "^17.2.3"
+  },
+  "dependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^23.2.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.0"
+  },
+  "cypress-cucumber-preprocessor": {
+    "nonGlobalStepDefinitions": true,
+    "stepDefinitions": [
+      "cypress/support/step_definitions/**/*.{js,ts}"
+    ]
+  }
+}

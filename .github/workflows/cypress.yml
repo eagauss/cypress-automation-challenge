@@ -1,0 +1,56 @@
+name: cypress
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: write
+
+jobs:
+  run-cypress-tests:
+    runs-on: ubuntu-latest
+    environment: main
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@main
+
+      - name: Set file permissions
+        run: sudo chown -R runner:runner .
+
+      - name: Create env file
+        run: |
+          cat <<EOL > .env
+          BASE_URL='${{ secrets.BASE_URL }}'
+          BUILDNAME='${{ github.workflow }}'
+          BUILDNUMBER='${{ github.run_number }}'
+          BUILDURL='${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+          EOL
+          cat .env
+
+      - name: Set up Git user
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Run Cypress tests
+        continue-on-error: true
+        uses: cypress-io/github-action@master
+        with:
+          command: npm run cy:run
+          browser: chrome
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@main
+        if: always()
+        with:
+          name: cypress-screenshots-${{ github.run_number }}
+          path: cypress/screenshots
+
+      - name: Publish GitHub Test Summary
+        uses: ctrf-io/github-test-reporter@main
+        with:
+          report-path: cypress/results/ctrf-report.json
+          community-report: true
+          community-report-name: cobra-report
+        if: always()
